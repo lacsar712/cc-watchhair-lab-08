@@ -6,6 +6,7 @@ from db import connect
 
 
 def snapshot(ref: str = "") -> dict[str, Any]:
+    from services import certs_svc
     with connect() as conn:
         packs = {
         "movements": conn.execute("SELECT * FROM movement_in ORDER BY id DESC LIMIT 8").fetchall(),
@@ -15,7 +16,8 @@ def snapshot(ref: str = "") -> dict[str, Any]:
         "positions": conn.execute("SELECT * FROM position_test ORDER BY id DESC LIMIT 8").fetchall(),
         "temps": conn.execute("SELECT * FROM temp_comp ORDER BY id DESC LIMIT 8").fetchall(),
         "rates": conn.execute("SELECT * FROM rate_run ORDER BY id DESC LIMIT 8").fetchall(),
-        "certs": conn.execute("SELECT * FROM final_cert ORDER BY id DESC LIMIT 8").fetchall(),
+        # 核验改读已齐套签集合：仅正式签，残签不入联读。
+        "certs": certs_svc.external_verify_rows(),
         }
     out = {k: [dict(r) for r in rows] for k, rows in packs.items()}
     checks = []
@@ -26,6 +28,13 @@ def snapshot(ref: str = "") -> dict[str, Any]:
             "ok": ok,
             "detail": ("已有记录" if ok else "尚无记录") + (f" · 引用={ref}" if ref else ""),
         })
+    # 残签仅如列表可见，绝不计入联读齐套。
+    residual = [c for c in certs_svc.list_items(500) if c.get("seal_state") != "正式"]
+    checks.append({
+        "title": "残签归档",
+        "ok": True,
+        "detail": f"残签/冻结 {len(residual)} 条沉入只读归档，不参与核验",
+    })
     from services.rules import rules_bundle
     return {
         "ref": ref,

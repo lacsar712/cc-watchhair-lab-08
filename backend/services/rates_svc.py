@@ -91,13 +91,22 @@ def summarize() -> dict[str, Any]:
     return {"title": "走时走字", "total": len(rows), "by_status": by}
 
 
+def external_verify_candidates() -> list[dict[str, Any]]:
+    """外发核验读集合：只能来自签发席的已齐套正式签。
+
+    走字席不得自行把残签/冻结/已齐套未升正标成可外发核验——半修单写签章这里仍红。
+    """
+    from services import certs_svc
+    return certs_svc.external_verify_rows()
+
+
 def page_bundle() -> dict[str, Any]:
     return {
         "service": "rates_svc.py",
         "title": "走时走字",
         "table": "rate_run",
         "summary": summarize(),
-        "note": "走时走字写口只服务本工序；下游可读须走 hair_gate 联读。",
+        "note": "外发核验只读签发席正式签集合；残签不在此列。",
         "key_field": "rate_no",
     }
 

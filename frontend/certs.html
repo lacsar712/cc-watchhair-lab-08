@@ -16,27 +16,59 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据（残签可辨，详情点缺侧）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
+
     <section class="card">
-      <h2>本工序写入</h2>
-      <form id="action-form" class="grid-form" data-write-only>
-        <label>cert_no<input name="cert_no" type="text" required /></label>
-        <label>rate_no<input name="rate_no" type="text" required /></label>
-        <label>seal_code<input name="seal_code" type="text" required /></label>
-        <label>status<input name="status" type="text" required /></label>
-        <label>note<input name="note" type="text" /></label>
-        <button type="submit" data-write-only>提交写入</button>
-      </form>
+      <h2>签发详情（缺侧在此点出，正式签徽不先亮）</h2>
+      <div id="detail-box" class="muted">点列表行「详情」查看拒绝原因。</div>
     </section>
+
+    <section class="card">
+      <h2>签发口</h2>
+      <form id="issue-form" class="grid-form" data-write-only>
+        <label>cert_no<input name="cert_no" type="text" required /></label>
+        <label>rate_no（走字挂签）<input name="rate_no" type="text" required /></label>
+        <label>seal_code（签章）<input name="seal_code" type="text" required /></label>
+        <label>trace_no（标准器溯源号）<input name="trace_no" type="text" /></label>
+        <label>valid_from（有效期起）<input name="valid_from" type="date" /></label>
+        <label>valid_to（有效期止）<input name="valid_to" type="date" /></label>
+        <label>note<input name="note" type="text" /></label>
+        <label>命运案
+          <select name="case">
+            <option value="alpha">甲案 · 缺侧整笔撤回</option>
+            <option value="beta">乙案 · 意图沉账册→物化→升正</option>
+          </select>
+        </label>
+        <button type="submit" data-write-only>提交签发</button>
+      </form>
+      <p class="muted">缺溯源号或有效期窗：甲案整笔撤回；乙案意图沉账册，正式集合冻结，禁止先亮签章再补溯源。</p>
+    </section>
+
+    <section class="card">
+      <h2>乙案 · 物化 / 升正 / 残签归档</h2>
+      <div class="row">
+        <label>intent_no<input id="materialize-intent" placeholder="物化意图号" /></label>
+        <button type="button" id="btn-materialize">物化包</button>
+        <button type="button" id="btn-promote">升正</button>
+        <button type="button" id="btn-archive">残签归档</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>走字席 · 外发核验读集合</h2>
+      <pre id="verify-box" class="mono"></pre>
+    </section>
+
     <section class="card">
       <h2>工序汇总</h2>
       <pre id="summary-box" class="mono"></pre>
     </section>
     <section class="card">
-      <h2>联读</h2>
+      <h2>联读（核验改读已齐套签集合）</h2>
       <div class="row">
         <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
         <button type="button" id="btn-cross">联读</button>

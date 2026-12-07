@@ -11,6 +11,7 @@ def rule_movements_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """机芯入台入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '草稿')
+    title = '机芯入台'
     return {
         "step": 1,
         "slug": 'movements',
@@ -35,6 +36,7 @@ def rule_hairs_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """游丝选配入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '试配')
+    title = '游丝选配'
     return {
         "step": 2,
         "slug": 'hairs',
@@ -59,6 +61,7 @@ def rule_balances_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """摆轮装校入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '待校')
+    title = '摆轮装校'
     return {
         "step": 3,
         "slug": 'balances',
@@ -83,6 +86,7 @@ def rule_isochrons_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """等时性测入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '未测')
+    title = '等时性测'
     return {
         "step": 4,
         "slug": 'isochrons',
@@ -107,6 +111,7 @@ def rule_positions_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """位差测入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '未稳')
+    title = '位差测'
     return {
         "step": 5,
         "slug": 'positions',
@@ -131,6 +136,7 @@ def rule_temps_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """温度补偿入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '未齐')
+    title = '温度补偿'
     return {
         "step": 6,
         "slug": 'temps',
@@ -155,6 +161,7 @@ def rule_rates_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """走时走字入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '待走')
+    title = '走时走字'
     return {
         "step": 7,
         "slug": 'rates',
@@ -179,6 +186,7 @@ def rule_certs_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """出厂检定签入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '草稿')
+    title = '出厂检定签'
     return {
         "step": 8,
         "slug": 'certs',

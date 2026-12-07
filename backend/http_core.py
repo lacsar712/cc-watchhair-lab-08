@@ -130,6 +130,78 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
         return json_bytes(gate.board()) + (None, None, None)
 
     from services import API_MAP
+    # 签发席：签发/意图/物化/升正/详情/归档；走字席外发核验读集合。
+    # 先于通用 CRUD 路由，避免 /api/certs/{id}/status 等吞掉专用路径。
+    if method == "POST" and path == "/api/certs/issue":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        from services import certs_svc
+        body = body or {}
+        payload = {k: v for k, v in body.items() if k not in ("case",)}
+        case = str(body.get("case") or "alpha")
+        try:
+            item = certs_svc.issue_cert(payload, u["username"], case=case)
+        except ValueError as e:
+            return json_bytes({"error": str(e), "case": case}, 400) + (None, None, None)
+        return json_bytes({"item": item, "case": case}) + (None, None, None)
+    if method == "POST" and path == "/api/certs/intent":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        from services import certs_svc
+        try:
+            intent = certs_svc.issue_intent(body or {}, u["username"])
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"intent": intent}) + (None, None, None)
+    if method == "POST" and path in ("/api/certs/materialize", "/api/certs/promote"):
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        from services import certs_svc
+        intent_no = str((body or {}).get("intent_no") or "")
+        try:
+            fn = certs_svc.materialize if path.endswith("materialize") else certs_svc.promote
+            item = fn(intent_no, u["username"])
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+    if method == "POST" and path == "/api/certs/archive":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        from services import certs_svc
+        n = certs_svc.archive_residuals(u["username"])
+        return json_bytes({"archived": n}) + (None, None, None)
+    if method == "GET" and path.startswith("/api/certs/") and path.endswith("/detail"):
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        from services import certs_svc
+        parts = path.strip("/").split("/")
+        try:
+            item_id = int(parts[2])
+        except Exception:
+            return json_bytes({"error": "bad id"}, 400) + (None, None, None)
+        try:
+            detail = certs_svc.issue_detail(item_id)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 404) + (None, None, None)
+        return json_bytes(detail) + (None, None, None)
+    if method == "GET" and path == "/api/rates/verify-candidates":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        from services import rates_svc
+        return json_bytes({"items": rates_svc.external_verify_candidates()}) + (None, None, None)
+
     for slug, modname in API_MAP.items():
         base = f"/api/{slug}"
         if path == base and method == "GET":

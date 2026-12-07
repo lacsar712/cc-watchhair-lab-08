@@ -7,6 +7,12 @@
     WH.renderTable(document.getElementById("data-table"), rows.items || [], ["id", "status", "note"]);
     const sum = await WH.get(api + "/summary");
     document.getElementById("summary-box").textContent = JSON.stringify(sum, null, 2);
+    // 走字席外发核验读集合：只读签发席已齐套正式签，残签绝不入列。
+    const verify = await WH.get(api + "/verify-candidates");
+    const box = document.getElementById("verify-box");
+    if (box) {
+      box.textContent = "外发核验集合（仅正式签，残签/冻结已排除）：\n" + JSON.stringify(verify.items || [], null, 2);
+    }
   }
   function bind() {
     WH.wireChrome();
